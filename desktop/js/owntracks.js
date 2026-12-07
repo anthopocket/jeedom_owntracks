@@ -3,7 +3,8 @@
 function printEqLogic(_eqLogic) {
   const el = document.getElementById('owntracks_eqUrl')
   if (!el) return
-  el.value = (_eqLogic && _eqLogic.id) ? owntracks_url + '&id=' + _eqLogic.id : 'Sauvegarde d\'abord l\'équipement'
+  const token = (_eqLogic && _eqLogic.configuration) ? init(_eqLogic.configuration.token) : ''
+  el.value = (_eqLogic && _eqLogic.id && token != '') ? owntracks_url + '?id=' + _eqLogic.id + '&token=' + token : 'Sauvegarde d\'abord l\'équipement'
 }
 
 function addCmdToTable(_cmd) {
@@ -114,4 +115,34 @@ document.getElementById('bt_owntracksSendConfig').addEventListener('click', func
       jeedomUtils.showAlert({ message: 'Configuration prête : elle sera appliquée au prochain envoi de position d\'OwnTracks.', level: 'success' })
     }
   })
+})
+
+/* Nouvelle clé : l'appli reçoit automatiquement la nouvelle URL au prochain message */
+document.getElementById('bt_owntracksNewToken').addEventListener('click', function() {
+  const id = document.querySelector('.eqLogicAttr[data-l1key="id"]').value
+  if (!id) return
+  const doIt = function() {
+    domUtils.ajax({
+      type: 'POST',
+      url: 'plugins/owntracks/core/ajax/owntracks.ajax.php',
+      data: { action: 'newToken', id: id },
+      dataType: 'json',
+      global: false,
+      error: function(request, status, error) { handleAjaxError(request, status, error) },
+      success: function(data) {
+        if (data.state != 'ok') {
+          jeedomUtils.showAlert({ message: data.result, level: 'danger' })
+          return
+        }
+        document.getElementById('owntracks_eqUrl').value = data.result.url
+        jeedomUtils.showAlert({ message: 'Nouvelle clé : OwnTracks recevra la nouvelle URL à son prochain message.', level: 'success' })
+      }
+    })
+  }
+  const msg = 'Générer une nouvelle clé ? L\'ancienne URL ne fonctionnera plus après le prochain message du téléphone.'
+  if (typeof jeeDialog !== 'undefined' && jeeDialog.confirm) {
+    jeeDialog.confirm(msg, function(result) { if (result) doIt() })
+  } else if (confirm(msg)) {
+    doIt()
+  }
 })

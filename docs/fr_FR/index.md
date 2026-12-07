@@ -38,7 +38,13 @@ Créer **un équipement par téléphone**.
 | URL | URL à coller dans OwnTracks (affichée après la première sauvegarde). |
 | Récupérer les régions de l'appli | Demande à OwnTracks d'envoyer toutes ses régions (voir plus bas). |
 
-> L'URL contient la clé API du plugin : ne la partagez pas.
+> L'URL contient une clé propre à ce téléphone : ne la partagez pas. En cas de fuite, le bouton **Changer la clé** en génère une nouvelle et l'envoie automatiquement à l'appli au prochain message ; l'ancienne est alors refusée.
+
+| Surveillance | Rôle |
+|---|---|
+| Téléphone muet après (h) | La commande *Téléphone muet* passe à 1 si aucun message n'arrive pendant ce délai (téléphone éteint, appli arrêtée par Android). 2 h par défaut, 0 = désactivé. |
+
+> Le chien de garde est vérifié toutes les 15 min : la fonctionnalité **cron15** doit être sur *Oui* dans la page du plugin.
 
 ## Réglages de l'appli depuis Jeedom
 
@@ -122,6 +128,7 @@ Les lieux connus sont **gardés en dur** : si une commande de lieu disparaît pa
 | Précision | info numérique (m) | Précision de la dernière position. |
 | Batterie téléphone | info numérique (%) | Batterie du téléphone. |
 | Dernière position | info texte | Date et heure de la dernière position. |
+| Téléphone muet | info binaire | 1 si aucun message depuis le délai de surveillance. Historisée. |
 | *Un lieu par région* | info binaire | 1 si le téléphone est dans cette région, 0 sinon. Indépendant des autres lieux (zones imbriquées gérées). Historisée. |
 
 ### Suppression d'un lieu
@@ -133,6 +140,7 @@ L’icône ⊖ à droite de la colonne Action (uniquement sur les commandes de l
 | Objectif | Déclencheur / condition | Actions |
 |---|---|---|
 | Départ | `#[…][Téléphone][Présence]# == 0` | Armer l'alarme, chauffage en éco, couper les lumières. |
+| Téléphone muet | `#[…][Téléphone][Téléphone muet]# == 1` | Notification : la présence n'est plus fiable. Ne jamais désarmer l'alarme sur la seule présence. |
 | Retour | `#[…][Téléphone][Présence]# == 1` | Désarmer l'alarme, éclairer l'entrée s'il fait nuit. |
 | Arrivée proche | `#[…][Téléphone][Approche]# == 1` et Présence à 0 | Préchauffer la maison. |
 | Sortie du travail | `#[…][Téléphone][Travail]# == 0` après 16 h | Chauffage en confort. |

@@ -26,9 +26,68 @@ class owntracks extends eqLogic {
 
   public function preInsert() {
     $this->setConfiguration('address', 1);
+    $this->setConfiguration('watchdogHours', 2);
     foreach (self::$appDefaults as $key => $value) {
       $this->setConfiguration('app_' . $key, $value);
     }
+  }
+
+  /* Clé propre à chaque téléphone */
+  public function preSave() {
+    if ($this->getConfiguration('token', '') == '') {
+      $this->setConfiguration('token', config::genKey(32));
+    }
+  }
+
+  /* Adresse de base du point d'entrée (adresse externe du plugin, sinon de Jeedom) */
+  public static function baseUrl() {
+    $base = trim(config::byKey('externalUrl', 'owntracks'));
+    if ($base == '') {
+      $base = network::getNetworkAccess('external');
+    }
+    if (parse_url($base, PHP_URL_HOST) == '') {
+      $base = network::getNetworkAccess('internal');
+    }
+    return rtrim($base, '/') . '/plugins/owntracks/core/php/owntracks.php';
+  }
+
+  public function appUrl() {
+    return self::baseUrl() . '?id=' . $this->getId() . '&token=' . $this->getConfiguration('token');
+  }
+
+  /* Chien de garde : appelé par Jeedom toutes les 15 min */
+  public static function cron15() {
+    foreach (eqLogic::byType('owntracks', true) as $eqLogic) {
+      $eqLogic->checkWatchdog();
+    }
+  }
+
+  public function checkWatchdog() {
+    $hours = floatval($this->getConfiguration('watchdogHours', 2));
+    if ($hours <= 0) {
+      $this->checkAndUpdateCmd('muet', 0);
+      return;
+    }
+    $last = intval(cache::byKey('owntracks::lastMsg::' . $this->getId())->getValue(0));
+    if ($last == 0) {
+      return; // jamais reçu de message depuis l'installation
+    }
+    $muet = ((time() - $last) > $hours * 3600) ? 1 : 0;
+    $cmd = $this->getCmd(null, 'muet');
+    if ($muet == 1 && is_object($cmd) && $cmd->execCmd() != 1) {
+      log::add('owntracks', 'warning', $this->getHumanName() . ' aucun message depuis ' . date('d/m H:i', $last) . ' : téléphone muet');
+    }
+    $this->checkAndUpdateCmd('muet', $muet);
+  }
+
+  /* Tout message reçu prouve que le téléphone est vivant */
+  public function markAlive() {
+    cache::set('owntracks::lastMsg::' . $this->getId(), time());
+    $cmd = $this->getCmd(null, 'muet');
+    if (is_object($cmd) && $cmd->execCmd() == 1) {
+      log::add('owntracks', 'info', $this->getHumanName() . ' le téléphone répond de nouveau');
+    }
+    $this->checkAndUpdateCmd('muet', 0);
   }
 
   /* Configuration envoyée à l'appli (commande à distance setConfiguration) */
@@ -73,6 +132,7 @@ class owntracks extends eqLogic {
       'precision'         => array('Précision', 'numeric', 'm', '', 0),
       'batterie'          => array('Batterie téléphone', 'numeric', '%', '', 0),
       'derniere_position' => array('Dernière position', 'string', '', '', 0),
+      'muet'              => array('Téléphone muet', 'binary', '', '', 1),
     );
     $order = 0;
     foreach ($cmds as $logicalId => $d) {

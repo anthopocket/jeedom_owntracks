@@ -6,6 +6,9 @@ function owntracks_install() {
 
 function owntracks_update() {
   foreach (eqLogic::byType('owntracks') as $eqLogic) {
+    if ($eqLogic->getConfiguration('watchdogHours', '') === '') {
+      $eqLogic->setConfiguration('watchdogHours', 2);
+    }
     foreach (owntracks::$appDefaults as $key => $value) {
       if ($eqLogic->getConfiguration('app_' . $key, '') === '') {
         $eqLogic->setConfiguration('app_' . $key, $value);

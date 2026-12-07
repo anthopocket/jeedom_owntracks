@@ -1,5 +1,12 @@
 # Changelog OwnTracks
 
+## 1.2.0 — 07/12/2026
+
+- **Clé propre à chaque téléphone** : l'URL contient `id` + `token` au lieu de la clé API du plugin. Bascule automatique : l'appli reçoit sa nouvelle URL au premier message, puis l'ancienne URL est refusée pour ce téléphone.
+- Bouton **Changer la clé** : nouvelle clé envoyée automatiquement à l'appli au prochain message.
+- **Chien de garde** : commande binaire *Téléphone muet* (historisée), à 1 si aucun message n'est reçu depuis X heures (2 h par défaut, réglable, 0 = désactivé). Vérification toutes les 15 min (cron15).
+- Réponses HTTP explicites pour l'appli : 404 équipement inconnu, 401 clé invalide, 403 équipement désactivé.
+
 ## 1.1.0 — 07/12/2026
 
 - Réglages de l'appli OwnTracks pilotés depuis l'équipement (mode de suivi, intervalle, déplacement minimum, ping, GPS, filtres de vitesse et de précision, notifications) et bouton « Envoyer à l'appli » (commande à distance `setConfiguration`).

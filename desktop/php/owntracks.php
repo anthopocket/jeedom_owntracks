@@ -4,15 +4,7 @@ if (!isConnect('admin')) {
 }
 $plugin = plugin::byId('owntracks');
 sendVarToJS('eqType', $plugin->getId());
-$base = trim(config::byKey('externalUrl', 'owntracks'));
-if ($base == '') {
-  $base = network::getNetworkAccess('external');
-}
-if (parse_url($base, PHP_URL_HOST) == '') {
-  $base = network::getNetworkAccess('internal');
-}
-$base = rtrim($base, '/');
-sendVarToJS('owntracks_url', $base . '/plugins/owntracks/core/php/owntracks.php?apikey=' . jeedom::getApiKey('owntracks'));
+sendVarToJS('owntracks_url', owntracks::baseUrl());
 $eqLogics = eqLogic::byType($plugin->getId());
 ?>
 
@@ -100,6 +92,15 @@ $eqLogics = eqLogic::byType($plugin->getId());
                   <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="address" checked>{{Activer}}</label>
                 </div>
               </div>
+              <legend><i class="fas fa-shield-alt"></i> {{Surveillance}}</legend>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Téléphone muet après (h)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{La commande Téléphone muet passe à 1 si aucun message n'arrive pendant ce délai (téléphone éteint, appli arrêtée). 0 = désactivé.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" step="0.5" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="watchdogHours" placeholder="2">
+                </div>
+              </div>
               <legend><i class="fas fa-mobile-alt"></i> {{Réglages de l'appli OwnTracks}}</legend>
               <div class="form-group">
                 <label class="col-sm-4 control-label">{{Mode de suivi}}</label>
@@ -183,7 +184,8 @@ $eqLogics = eqLogic::byType($plugin->getId());
               </div>
               <div class="form-group">
                 <div class="col-sm-12">
-                  <p>{{Dans OwnTracks : Préférences > Connexion > Mode HTTP, puis coller cette URL dans Hôte.}}</p>
+                  <p>{{Dans OwnTracks : Préférences > Connexion > Mode HTTP, puis coller cette URL dans Hôte. Elle contient la clé propre à ce téléphone : ne la partagez pas.}}</p>
+                  <p><a class="btn btn-warning btn-sm" id="bt_owntracksNewToken"><i class="fas fa-key"></i> {{Changer la clé}}</a></p>
                   <p><a class="btn btn-primary btn-sm" id="bt_geoAskWaypoints"><i class="fas fa-sync"></i> {{Récupérer les régions de l'appli}}</a></p>
                   <p>{{Les régions arrivent au prochain envoi de position d'OwnTracks (ou envoie une position depuis l'appli). Synchro automatique une fois par jour. Nécessite « Commandes à distance » activé dans OwnTracks.}}</p>
                   <p>{{Crée tes zones dans OwnTracks (menu Régions), dont une nommée Maison. Chaque lieu apparaît tout seul dans l'onglet Commandes à la première entrée/sortie.}}</p>

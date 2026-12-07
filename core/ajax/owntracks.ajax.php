@@ -43,6 +43,19 @@ try {
     ajax::success();
   }
 
+  if (init('action') == 'newToken') {
+    $eqLogic = eqLogic::byId(init('id'));
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Équipement introuvable', __FILE__));
+    }
+    // L'ancienne clé reste valable pour un seul échange, le temps d'envoyer la nouvelle URL à l'appli
+    $eqLogic->setConfiguration('tokenPrev', $eqLogic->getConfiguration('token'));
+    $eqLogic->setConfiguration('token', config::genKey(32));
+    $eqLogic->save(true);
+    log::add('owntracks', 'info', $eqLogic->getHumanName() . ' nouvelle clé générée');
+    ajax::success(array('url' => $eqLogic->appUrl()));
+  }
+
   throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
 } catch (Exception $e) {
   ajax::error(displayException($e), $e->getCode());
