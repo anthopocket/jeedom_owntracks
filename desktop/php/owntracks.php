@@ -100,10 +100,81 @@ $eqLogics = eqLogic::byType($plugin->getId());
                   <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="address" checked>{{Activer}}</label>
                 </div>
               </div>
+              <legend><i class="fas fa-mobile-alt"></i> {{Réglages de l'appli OwnTracks}}</legend>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Mode de suivi}}</label>
+                <div class="col-sm-6">
+                  <select class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_monitoring">
+                    <option value="1">{{Significatif (conseillé)}}</option>
+                    <option value="2">{{Déplacement (GPS fréquent)}}</option>
+                    <option value="0">{{Manuel (entrées/sorties seulement)}}</option>
+                    <option value="-1">{{Silencieux}}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Intervalle (s)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{Intervalle minimum entre deux positions en mode Significatif.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_locatorInterval" placeholder="1200">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Déplacement minimum (m)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{Distance minimale parcourue pour envoyer une position.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_locatorDisplacement" placeholder="500">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Ping (min)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{Position envoyée même à l'arrêt toutes les X minutes.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_ping" placeholder="20">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Vitesse max plausible (km/h)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{Ignore les sauts de position aberrants. 0 = désactivé.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_maxImplausibleSpeedKmh" placeholder="300">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Précision min (m)}}
+                  <sup><i class="fas fa-question-circle tooltips" title="{{Ignore les positions moins précises. 0 = désactivé.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                  <input type="number" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="app_ignoreInaccurateLocations" placeholder="500">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{GPS en mode Significatif}}</label>
+                <div class="col-sm-6">
+                  <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="app_useGNSSInSignificantMonitoringMode">{{Activer (consomme plus)}}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label">{{Notifications d'entrée/sortie}}</label>
+                <div class="col-sm-6">
+                  <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="app_notificationEvents">{{Activer}}</label>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="col-sm-4 control-label"></label>
+                <div class="col-sm-6">
+                  <a class="btn btn-primary btn-sm" id="bt_owntracksSendConfig"><i class="fas fa-paper-plane"></i> {{Envoyer à l'appli}}</a>
+                  <span class="help-block">{{Sauvegarder d'abord. Appliqué au prochain envoi de position d'OwnTracks. Nécessite « Configuration à distance » activé dans l'appli.}}</span>
+                </div>
+              </div>
             </div>
 
             <div class="col-lg-5">
-              <legend><i class="fas fa-mobile-alt"></i> {{Réglage OwnTracks}}</legend>
+              <legend><i class="fas fa-mobile-alt"></i> {{Connexion OwnTracks}}</legend>
               <div class="form-group">
                 <label class="col-sm-3 control-label">{{URL}}</label>
                 <div class="col-sm-9">

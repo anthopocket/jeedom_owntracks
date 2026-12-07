@@ -10,8 +10,38 @@ class owntracks extends eqLogic {
 
   const OUTSIDE = 'Ailleurs';
 
+  /* Réglages de l'appli OwnTracks pilotés depuis Jeedom : clé => valeur conseillée */
+  public static $appDefaults = array(
+    'monitoring'                          => 1,    // -1 silencieux, 0 manuel, 1 significatif, 2 déplacement
+    'locatorInterval'                     => 1200, // s
+    'locatorDisplacement'                 => 500,  // m
+    'ping'                                => 20,   // min
+    'useGNSSInSignificantMonitoringMode'  => 0,
+    'maxImplausibleSpeedKmh'              => 300,
+    'ignoreInaccurateLocations'           => 500,  // m
+    'notificationEvents'                  => 0,
+  );
+
+  public static $appBooleans = array('useGNSSInSignificantMonitoringMode', 'notificationEvents');
+
   public function preInsert() {
     $this->setConfiguration('address', 1);
+    foreach (self::$appDefaults as $key => $value) {
+      $this->setConfiguration('app_' . $key, $value);
+    }
+  }
+
+  /* Configuration envoyée à l'appli (commande à distance setConfiguration) */
+  public function buildAppConfiguration() {
+    $conf = array('_type' => 'configuration');
+    foreach (self::$appDefaults as $key => $default) {
+      $value = $this->getConfiguration('app_' . $key, '');
+      if ($value === '') {
+        continue;
+      }
+      $conf[$key] = in_array($key, self::$appBooleans) ? ($value == 1) : intval($value);
+    }
+    return $conf;
   }
 
   public static function homeName() {

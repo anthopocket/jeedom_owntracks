@@ -94,3 +94,24 @@ document.getElementById('bt_geoAskWaypoints').addEventListener('click', function
     }
   })
 })
+
+/* Envoie les réglages de l'équipement à l'appli OwnTracks (au prochain contact) */
+document.getElementById('bt_owntracksSendConfig').addEventListener('click', function() {
+  const id = document.querySelector('.eqLogicAttr[data-l1key="id"]').value
+  if (!id) return
+  domUtils.ajax({
+    type: 'POST',
+    url: 'plugins/owntracks/core/ajax/owntracks.ajax.php',
+    data: { action: 'sendConfig', id: id },
+    dataType: 'json',
+    global: false,
+    error: function(request, status, error) { handleAjaxError(request, status, error) },
+    success: function(data) {
+      if (data.state != 'ok') {
+        jeedomUtils.showAlert({ message: data.result, level: 'danger' })
+        return
+      }
+      jeedomUtils.showAlert({ message: 'Configuration prête : elle sera appliquée au prochain envoi de position d\'OwnTracks.', level: 'success' })
+    }
+  })
+})

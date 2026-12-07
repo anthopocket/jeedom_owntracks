@@ -40,6 +40,16 @@ Créer **un équipement par téléphone**.
 
 > L'URL contient la clé API du plugin : ne la partagez pas.
 
+## Réglages de l'appli depuis Jeedom
+
+L'équipement contient une section **Réglages de l'appli OwnTracks** : mode de suivi, intervalle, déplacement minimum, ping, GPS en mode Significatif, vitesse max plausible, précision minimale et notifications. Les valeurs conseillées sont pré-remplies.
+
+1. Ajuster les valeurs et **sauvegarder** l'équipement.
+2. Cliquer sur **Envoyer à l'appli**.
+3. La configuration est appliquée au prochain envoi de position d'OwnTracks (ou envoyer une position depuis l'appli).
+
+Nécessite *Configuration à distance* activée dans OwnTracks (*Préférences → Avancé*). Seuls ces réglages sont envoyés : l'URL, la clé et les régions ne sont jamais modifiées.
+
 ## Configuration d'OwnTracks
 
 ### Connexion
@@ -56,6 +66,7 @@ Créer **un équipement par téléphone**.
   - **Intervalle de localisation** : `1200` s (20 min).
   - **Déplacement minimum** : `500` m (rien n'est envoyé à l'arrêt). Mettre `0` pour un envoi toutes les 20 min même immobile.
   - **Commandes à distance** : activé (nécessaire pour la récupération des régions).
+  - **Configuration à distance** : activé (nécessaire pour envoyer les réglages depuis Jeedom).
 
 | Mode OwnTracks | Comportement |
 |---|---|

@@ -34,6 +34,15 @@ try {
     ajax::success();
   }
 
+  if (init('action') == 'sendConfig') {
+    $eqLogic = eqLogic::byId(init('id'));
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Équipement introuvable', __FILE__));
+    }
+    cache::set('owntracks::sendConfig::' . $eqLogic->getId(), 1);
+    ajax::success();
+  }
+
   throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
 } catch (Exception $e) {
   ajax::error(displayException($e), $e->getCode());

@@ -6,6 +6,11 @@ function owntracks_install() {
 
 function owntracks_update() {
   foreach (eqLogic::byType('owntracks') as $eqLogic) {
+    foreach (owntracks::$appDefaults as $key => $value) {
+      if ($eqLogic->getConfiguration('app_' . $key, '') === '') {
+        $eqLogic->setConfiguration('app_' . $key, $value);
+      }
+    }
     $eqLogic->save();
     foreach ($eqLogic->getCmd('info') as $cmd) {
       if (strpos($cmd->getLogicalId(), 'lieu_') === 0 && $cmd->getConfiguration('placeName') != '') {

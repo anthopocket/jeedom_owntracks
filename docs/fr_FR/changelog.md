@@ -1,5 +1,14 @@
 # Changelog OwnTracks
 
+## 1.1.0 — 07/12/2026
+
+- Réglages de l'appli OwnTracks pilotés depuis l'équipement (mode de suivi, intervalle, déplacement minimum, ping, GPS, filtres de vitesse et de précision, notifications) et bouton « Envoyer à l'appli » (commande à distance `setConfiguration`).
+- Valeurs conseillées pré-remplies (20 min, 500 m, ping 20 min, sans GPS en mode Significatif).
+- Présence et lieux mis à jour avant le calcul de l'adresse (plus de retard dû à OpenStreetMap).
+- Reconstruction des régions en cours après la perte du cache (redémarrage).
+- Recréation des lieux connus à chaque message reçu.
+- Avertissement « coordonnées non renseignées » limité à une fois par heure.
+
 ## 1.0.0 — 07/12/2026
 
 Première version.

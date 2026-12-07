@@ -46,4 +46,11 @@ if (cache::byKey($askKey)->getValue(0) == 1 || (time() - $last) > 86400) {
   cache::set($lastKey, time());
   log::add('owntracks', 'debug', $eqLogic->getHumanName() . ' demande des régions à OwnTracks');
 }
+// Nouvelle configuration de l'appli demandée depuis l'équipement
+$confKey = 'owntracks::sendConfig::' . $eqLogic->getId();
+if (cache::byKey($confKey)->getValue(0) == 1) {
+  $reply[] = array('_type' => 'cmd', 'action' => 'setConfiguration', 'configuration' => $eqLogic->buildAppConfiguration());
+  cache::set($confKey, 0);
+  log::add('owntracks', 'info', $eqLogic->getHumanName() . ' configuration envoyée à OwnTracks : ' . json_encode($eqLogic->buildAppConfiguration()));
+}
 echo json_encode($reply);
