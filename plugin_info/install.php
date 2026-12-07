@@ -1,0 +1,19 @@
+<?php
+require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
+
+function owntracks_install() {
+}
+
+function owntracks_update() {
+  foreach (eqLogic::byType('owntracks') as $eqLogic) {
+    $eqLogic->save();
+    foreach ($eqLogic->getCmd('info') as $cmd) {
+      if (strpos($cmd->getLogicalId(), 'lieu_') === 0 && $cmd->getConfiguration('placeName') != '') {
+        $eqLogic->ensurePlaceCmd($cmd->getConfiguration('placeName'));
+      }
+    }
+  }
+}
+
+function owntracks_remove() {
+}

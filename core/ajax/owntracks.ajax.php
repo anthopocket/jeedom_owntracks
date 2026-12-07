@@ -1,0 +1,40 @@
+<?php
+try {
+  require_once dirname(__FILE__) . '/../../../../core/php/core.inc.php';
+  include_file('core', 'authentification', 'php');
+  if (!isConnect('admin')) {
+    throw new Exception(__('401 - Accès non autorisé', __FILE__));
+  }
+  ajax::init();
+
+  if (init('action') == 'removeCmd') {
+    $cmd = cmd::byId(init('id'));
+    if (!is_object($cmd)) {
+      throw new Exception(__('Commande introuvable', __FILE__) . ' : ' . init('id'));
+    }
+    $eqLogic = $cmd->getEqLogic();
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Cette commande n\'appartient pas à OwnTracks', __FILE__));
+    }
+    if (strpos($cmd->getLogicalId(), 'lieu_') !== 0) {
+      throw new Exception(__('Seules les commandes de lieux peuvent être supprimées', __FILE__));
+    }
+    $eqLogic->forgetPlace($cmd->getConfiguration('placeName'));
+    log::add('owntracks', 'info', $eqLogic->getHumanName() . ' lieu supprimé : ' . $cmd->getConfiguration('placeName'));
+    $cmd->remove();
+    ajax::success();
+  }
+
+  if (init('action') == 'askWaypoints') {
+    $eqLogic = eqLogic::byId(init('id'));
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Équipement introuvable', __FILE__));
+    }
+    cache::set('owntracks::askWaypoints::' . $eqLogic->getId(), 1);
+    ajax::success();
+  }
+
+  throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
+} catch (Exception $e) {
+  ajax::error(displayException($e), $e->getCode());
+}
