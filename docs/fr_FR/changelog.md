@@ -1,5 +1,9 @@
 # Changelog OwnTracks
 
+## 1.4.1 — 08/12/2026
+
+- Correction : création d'un équipement impossible (erreur MySQL « Unknown column 'appDefaults' »). Les réglages par défaut de l'appli sont maintenant des constantes de classe.
+
 ## 1.4.0 — 08/12/2026
 
 - Nouvel onglet **Zones** dans l'équipement : liste des régions (nom, latitude, longitude, rayon), modifiable depuis Jeedom.
