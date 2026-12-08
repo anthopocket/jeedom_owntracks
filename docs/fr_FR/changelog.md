@@ -1,5 +1,17 @@
 # Changelog OwnTracks
 
+## 1.4.0 — 08/12/2026
+
+- Nouvel onglet **Zones** dans l'équipement : liste des régions (nom, latitude, longitude, rayon), modifiable depuis Jeedom.
+- Les régions de l'appli y sont importées automatiquement (« Récupérer les régions » et synchro quotidienne), avec leur identifiant : une région modifiée dans Jeedom met à jour la même région dans l'appli, sans doublon.
+- Boutons **Ajouter une zone**, **Ajouter à ma position** (dernière position du téléphone) et **Envoyer à l'appli** (commande à distance `setWaypoints`, au prochain message).
+- Lien Google Maps par zone ; contrôle des coordonnées à la sauvegarde.
+- Une commande de lieu est créée dès l'enregistrement d'une zone.
+
+## 1.3.0 — 07/12/2026
+
+- Nouvelle commande **Lieu** (historisée) : nom du lieu d'après OpenStreetMap (« Stade Ernest-Wallon », « Super U (Supermarché) », « Terrain de sport »…), vide pour une rue ou une maison. Aucun appel supplémentaire : même requête que l'adresse.
+
 ## 1.2.0 — 07/12/2026
 
 - **Clé propre à chaque téléphone** : l'URL contient `id` + `token` au lieu de la clé API du plugin. Bascule automatique : l'appli reçoit sa nouvelle URL au premier message, puis l'ancienne URL est refusée pour ce téléphone.

@@ -96,6 +96,19 @@ Nécessite *Configuration à distance* activée dans OwnTracks (*Préférences �
 
 La détection d'entrée/sortie est faite par Android (geofencing) : elle consomme très peu et prend en général moins d'une à deux minutes.
 
+## Onglet Zones (créer les zones depuis Jeedom)
+
+L'onglet **Zones** de l'équipement liste les régions : nom, latitude, longitude, rayon.
+
+- Les régions créées dans l'appli y arrivent automatiquement (bouton *Récupérer les régions de l'appli* ou synchro quotidienne).
+- **Ajouter une zone** : saisir nom, coordonnées (appui long dans Google Maps) et rayon.
+- **Ajouter à ma position** : crée une zone à la dernière position reçue du téléphone (pratique sur place).
+- 🗺️ ouvre la zone dans Google Maps ; ⊖ retire la ligne.
+
+Pour appliquer : **Sauvegarder**, puis **Envoyer à l'appli**. Les zones partent au prochain message d'OwnTracks (ou envoyer une position depuis l'appli). Une zone modifiée dans Jeedom met à jour la même région dans l'appli.
+
+> L'appli Android n'accepte pas la suppression à distance : une zone retirée dans Jeedom doit aussi être supprimée dans OwnTracks, sinon elle reviendra à la prochaine synchro.
+
 ## Récupération des régions
 
 Une commande binaire est créée automatiquement pour chaque région, dès que son nom arrive :
@@ -122,6 +135,7 @@ Les lieux connus sont **gardés en dur** : si une commande de lieu disparaît pa
 | Zone | info texte | Zone principale : la maison en priorité, sinon la région actuelle, sinon `Ailleurs`. Historisée. |
 | Distance maison | info numérique (km) | Distance à vol d'oiseau jusqu'aux coordonnées de Jeedom. Historisée. |
 | Adresse | info texte | Adresse en clair (OpenStreetMap). |
+| Lieu | info texte | Nom du lieu d'après OpenStreetMap : stade, magasin, école… (ex. « Stade Ernest-Wallon », « Super U (Supermarché) »). Vide pour une rue ou une maison. Historisée. |
 | Latitude / Longitude | info numérique | Dernière position reçue. |
 | Coordonnées | info texte | `latitude,longitude`. |
 | Lien Google Maps | info texte | Lien vers la position dans Google Maps. |
@@ -144,6 +158,7 @@ L’icône ⊖ à droite de la colonne Action (uniquement sur les commandes de l
 | Retour | `#[…][Téléphone][Présence]# == 1` | Désarmer l'alarme, éclairer l'entrée s'il fait nuit. |
 | Arrivée proche | `#[…][Téléphone][Approche]# == 1` et Présence à 0 | Préchauffer la maison. |
 | Sortie du travail | `#[…][Téléphone][Travail]# == 0` après 16 h | Chauffage en confort. |
+| Stade sans région | `#[…][Téléphone][Lieu]#` contient « Stade » ou « Terrain » | Considérer « au rugby », ou transmettre le lieu à l'agent IA. |
 | Vacances | `#[…][Téléphone][Distance maison]# > 100` et `stateDuration(#[…][Téléphone][Présence]#) > 86400` | Passer une variable `vacances` à 1 (simulation de présence, hors-gel…). |
 
 Avec plusieurs téléphones, un virtuel *Quelqu'un à la maison* (OU des Présences) évite d'armer l'alarme alors que quelqu'un est encore là.

@@ -56,6 +56,31 @@ try {
     ajax::success(array('url' => $eqLogic->appUrl()));
   }
 
+  if (init('action') == 'sendWaypoints') {
+    $eqLogic = eqLogic::byId(init('id'));
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Équipement introuvable', __FILE__));
+    }
+    if (count($eqLogic->getZones()) == 0) {
+      throw new Exception(__('Aucune zone à envoyer : ajoutez des zones puis sauvegardez', __FILE__));
+    }
+    cache::set('owntracks::sendWaypoints::' . $eqLogic->getId(), 1);
+    ajax::success();
+  }
+
+  if (init('action') == 'position') {
+    $eqLogic = eqLogic::byId(init('id'));
+    if (!is_object($eqLogic) || $eqLogic->getEqType_name() != 'owntracks') {
+      throw new Exception(__('Équipement introuvable', __FILE__));
+    }
+    $lat = $eqLogic->getCmd(null, 'latitude');
+    $lon = $eqLogic->getCmd(null, 'longitude');
+    if (!is_object($lat) || !is_object($lon) || $lat->execCmd() === '' || $lon->execCmd() === '') {
+      throw new Exception(__('Aucune position reçue du téléphone', __FILE__));
+    }
+    ajax::success(array('lat' => $lat->execCmd(), 'lon' => $lon->execCmd()));
+  }
+
   throw new Exception(__('Aucune méthode correspondante à', __FILE__) . ' : ' . init('action'));
 } catch (Exception $e) {
   ajax::error(displayException($e), $e->getCode());

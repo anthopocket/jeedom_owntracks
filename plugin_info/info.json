@@ -14,8 +14,8 @@
   "language": [
     "fr_FR"
   ],
-  "changelog": "https://github.com/anthopocket/owntracks/blob/Stable/docs/fr_FR/changelog.md",
-  "documentation": "https://github.com/anthopocket/owntracks/blob/Stable/docs/fr_FR/index.md",
-  "changelog_beta": "https://github.com/anthopocket/owntracks/blob/beta/docs/fr_FR/changelog.md",
-  "documentation_beta": "https://github.com/anthopocket/owntracks/blob/beta/docs/fr_FR/index.md"
+  "changelog": "https://github.com/anthopocket/jeedom_owntracks/blob/Stable/docs/fr_FR/changelog.md",
+  "documentation": "https://github.com/anthopocket/jeedom_owntracks/blob/Stable/docs/fr_FR/index.md",
+  "changelog_beta": "https://github.com/anthopocket/jeedom_owntracks/blob/beta/docs/fr_FR/changelog.md",
+  "documentation_beta": "https://github.com/anthopocket/jeedom_owntracks/blob/beta/docs/fr_FR/index.md"
 }

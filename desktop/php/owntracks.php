@@ -48,6 +48,7 @@ $eqLogics = eqLogic::byType($plugin->getId());
     <ul class="nav nav-tabs" role="tablist">
       <li role="presentation"><a href="#" class="eqLogicAction" aria-controls="home" role="tab" data-toggle="tab" data-action="returnToThumbnailDisplay"><i class="fas fa-arrow-circle-left"></i></a></li>
       <li role="presentation" class="active"><a href="#eqlogictab" aria-controls="home" role="tab" data-toggle="tab"><i class="fas fa-tachometer-alt"></i> {{Équipement}}</a></li>
+      <li role="presentation"><a href="#zonetab" aria-controls="profile" role="tab" data-toggle="tab"><i class="fas fa-draw-polygon"></i> {{Zones}}</a></li>
       <li role="presentation"><a href="#commandtab" aria-controls="profile" role="tab" data-toggle="tab"><i class="fas fa-list"></i> {{Commandes}}</a></li>
     </ul>
     <div class="tab-content">
@@ -194,6 +195,28 @@ $eqLogics = eqLogic::byType($plugin->getId());
             </div>
           </fieldset>
         </form>
+      </div>
+
+      <div role="tabpanel" class="tab-pane" id="zonetab">
+        <br>
+        <div class="input-group pull-right" style="display:inline-flex;">
+          <span class="input-group-btn">
+            <a class="btn btn-sm btn-default roundedLeft" id="bt_owntracksAddZone"><i class="fas fa-plus-circle"></i> {{Ajouter une zone}}</a><a class="btn btn-sm btn-default" id="bt_owntracksAddZoneHere"><i class="fas fa-map-marker-alt"></i> {{Ajouter à ma position}}</a><a class="btn btn-sm btn-primary roundedRight" id="bt_owntracksSendZones"><i class="fas fa-paper-plane"></i> {{Envoyer à l'appli}}</a>
+          </span>
+        </div>
+        <p>{{Les zones de l'appli arrivent ici avec « Récupérer les régions ». Modifier ou ajouter, sauvegarder, puis « Envoyer à l'appli » : appliqué au prochain message d'OwnTracks. Une zone supprimée ici doit aussi être supprimée dans l'appli. Coordonnées : appui long dans Google Maps.}}</p>
+        <table id="table_zones" class="table table-bordered table-condensed">
+          <thead>
+            <tr>
+              <th>{{Nom}}</th>
+              <th style="width:160px;">{{Latitude}}</th>
+              <th style="width:160px;">{{Longitude}}</th>
+              <th style="width:120px;">{{Rayon (m)}}</th>
+              <th style="width:110px;">{{Action}}</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
 
       <div role="tabpanel" class="tab-pane" id="commandtab">

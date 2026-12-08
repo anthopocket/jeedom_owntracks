@@ -125,6 +125,7 @@ class owntracks extends eqLogic {
       'zone'              => array('Zone', 'string', '', '', 1),
       'distance'          => array('Distance maison', 'numeric', 'km', '', 1),
       'adresse'           => array('Adresse', 'string', '', '', 0),
+      'lieu'              => array('Lieu', 'string', '', '', 1),
       'latitude'          => array('Latitude', 'numeric', '', '', 0),
       'longitude'         => array('Longitude', 'numeric', '', '', 0),
       'coordonnees'       => array('Coordonnées', 'string', '', '', 0),
@@ -153,6 +154,10 @@ class owntracks extends eqLogic {
         $cmd->save();
       }
       $order++;
+    }
+    // Une commande par zone créée dans Jeedom
+    foreach ($this->getZones() as $z) {
+      $this->ensurePlaceCmd($z['name']);
     }
   }
 
@@ -304,7 +309,36 @@ class owntracks extends eqLogic {
       $adresse = $json['display_name'];
     }
     $this->checkAndUpdateCmd('adresse', $adresse);
+    $this->checkAndUpdateCmd('lieu', self::placeLabel($json));
     cache::set('owntracks::addr::' . $this->getId(), $lat . ',' . $lon);
+  }
+
+  /* Nom du lieu (stade, magasin, école…) à partir de la même réponse OpenStreetMap */
+  public static function placeLabel($json) {
+    $types = array(
+      'stadium' => 'Stade', 'pitch' => 'Terrain de sport', 'sports_centre' => 'Complexe sportif',
+      'sports_hall' => 'Gymnase', 'swimming_pool' => 'Piscine', 'fitness_centre' => 'Salle de sport',
+      'supermarket' => 'Supermarché', 'convenience' => 'Supérette', 'bakery' => 'Boulangerie',
+      'mall' => 'Centre commercial', 'school' => 'École', 'kindergarten' => 'École maternelle',
+      'college' => 'Lycée', 'university' => 'Université', 'restaurant' => 'Restaurant',
+      'fast_food' => 'Restauration rapide', 'cafe' => 'Café', 'bar' => 'Bar', 'pharmacy' => 'Pharmacie',
+      'hospital' => 'Hôpital', 'doctors' => 'Médecin', 'fuel' => 'Station-service', 'parking' => 'Parking',
+      'park' => 'Parc', 'playground' => 'Aire de jeux', 'cinema' => 'Cinéma', 'townhall' => 'Mairie',
+      'post_office' => 'Poste', 'bank' => 'Banque', 'station' => 'Gare', 'aerodrome' => 'Aéroport',
+    );
+    // Les rues, communes, quartiers ne sont pas des lieux
+    $category = isset($json['category']) ? $json['category'] : '';
+    if (in_array($category, array('highway', 'place', 'boundary', 'landuse', 'natural', 'waterway'))) {
+      return '';
+    }
+    $type = isset($json['type']) ? $json['type'] : '';
+    $name = isset($json['name']) ? trim($json['name']) : '';
+    $label = isset($types[$type]) ? $types[$type] : '';
+    if ($name != '') {
+      // ex. "Stade Ernest-Wallon" ; "Super U (Supermarché)" si le type n'est pas déjà dans le nom
+      return ($label != '' && stripos($name, $label) === false) ? $name . ' (' . $label . ')' : $name;
+    }
+    return $label;
   }
 
   /* Régions envoyées par OwnTracks (création d'une région ou export) */
@@ -315,12 +349,83 @@ class owntracks extends eqLogic {
     } elseif (isset($data['waypoints']) && is_array($data['waypoints'])) {
       $list = $data['waypoints'];
     }
+    // On garde aussi les zones complètes (onglet Zones), fusionnées par identifiant
+    $zones = $this->getZones();
+    $changed = false;
     foreach ($list as $wp) {
       if (!isset($wp['desc'])) {
         continue;
       }
       $this->ensurePlaceCmd($wp['desc']);
+      if (!isset($wp['lat'], $wp['lon'])) {
+        continue;
+      }
+      $zone = array(
+        'name' => $wp['desc'],
+        'lat'  => round(floatval($wp['lat']), 6),
+        'lon'  => round(floatval($wp['lon']), 6),
+        'rad'  => isset($wp['rad']) ? intval($wp['rad']) : 150,
+        'tst'  => isset($wp['tst']) ? intval($wp['tst']) : time(),
+      );
+      $found = false;
+      foreach ($zones as $i => $z) {
+        // même région = même identifiant tst (plusieurs régions peuvent porter le même nom)
+        if ((isset($z['tst']) && $z['tst'] == $zone['tst']) || (!isset($wp['tst']) && $z['name'] == $zone['name'])) {
+          if ($z != $zone) {
+            $zones[$i] = $zone;
+            $changed = true;
+          }
+          $found = true;
+          break;
+        }
+      }
+      if (!$found) {
+        $zones[] = $zone;
+        $changed = true;
+      }
     }
+    if ($changed) {
+      $this->setConfiguration('zones', $zones);
+      $this->save(true);
+      log::add('owntracks', 'info', $this->getHumanName() . ' zones de l\'appli enregistrées (' . count($zones) . ')');
+    }
+  }
+
+  /* Zones de l'onglet Zones : [{name, lat, lon, rad, tst}] */
+  public function getZones() {
+    $zones = $this->getConfiguration('zones', array());
+    return is_array($zones) ? array_values($zones) : array();
+  }
+
+  /* Nettoie les zones saisies dans Jeedom ; tst = identifiant de la région dans l'appli */
+  public function preUpdate() {
+    $clean = array();
+    $tstUsed = array();
+    foreach ($this->getZones() as $i => $z) {
+      $name = isset($z['name']) ? trim($z['name']) : '';
+      $lat = isset($z['lat']) ? floatval(str_replace(',', '.', $z['lat'])) : 0;
+      $lon = isset($z['lon']) ? floatval(str_replace(',', '.', $z['lon'])) : 0;
+      if ($name == '' || $lat < -90 || $lat > 90 || $lon < -180 || $lon > 180 || ($lat == 0 && $lon == 0)) {
+        continue;
+      }
+      $tst = (isset($z['tst']) && intval($z['tst']) > 0) ? intval($z['tst']) : time() + $i;
+      while (in_array($tst, $tstUsed)) {
+        $tst++;
+      }
+      $tstUsed[] = $tst;
+      $rad = (isset($z['rad']) && intval($z['rad']) > 0) ? intval($z['rad']) : 150;
+      $clean[] = array('name' => $name, 'lat' => round($lat, 6), 'lon' => round($lon, 6), 'rad' => $rad, 'tst' => $tst);
+    }
+    $this->setConfiguration('zones', $clean);
+  }
+
+  /* Message setWaypoints pour l'appli */
+  public function buildWaypoints() {
+    $list = array();
+    foreach ($this->getZones() as $z) {
+      $list[] = array('_type' => 'waypoint', 'desc' => $z['name'], 'lat' => $z['lat'], 'lon' => $z['lon'], 'rad' => $z['rad'], 'tst' => $z['tst']);
+    }
+    return array('_type' => 'waypoints', 'waypoints' => $list);
   }
 
   public function processPosition($data) {
