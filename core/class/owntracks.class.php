@@ -11,7 +11,7 @@ class owntracks extends eqLogic {
   const OUTSIDE = 'Ailleurs';
 
   /* Réglages de l'appli OwnTracks pilotés depuis Jeedom : clé => valeur conseillée */
-  public static $appDefaults = array(
+  const APP_DEFAULTS = array(
     'monitoring'                          => 1,    // -1 silencieux, 0 manuel, 1 significatif, 2 déplacement
     'locatorInterval'                     => 1200, // s
     'locatorDisplacement'                 => 500,  // m
@@ -22,12 +22,12 @@ class owntracks extends eqLogic {
     'notificationEvents'                  => 0,
   );
 
-  public static $appBooleans = array('useGNSSInSignificantMonitoringMode', 'notificationEvents');
+  const APP_BOOLEANS = array('useGNSSInSignificantMonitoringMode', 'notificationEvents');
 
   public function preInsert() {
     $this->setConfiguration('address', 1);
     $this->setConfiguration('watchdogHours', 2);
-    foreach (self::$appDefaults as $key => $value) {
+    foreach (self::APP_DEFAULTS as $key => $value) {
       $this->setConfiguration('app_' . $key, $value);
     }
   }
@@ -93,12 +93,12 @@ class owntracks extends eqLogic {
   /* Configuration envoyée à l'appli (commande à distance setConfiguration) */
   public function buildAppConfiguration() {
     $conf = array('_type' => 'configuration');
-    foreach (self::$appDefaults as $key => $default) {
+    foreach (self::APP_DEFAULTS as $key => $default) {
       $value = $this->getConfiguration('app_' . $key, '');
       if ($value === '') {
         continue;
       }
-      $conf[$key] = in_array($key, self::$appBooleans) ? ($value == 1) : intval($value);
+      $conf[$key] = in_array($key, self::APP_BOOLEANS) ? ($value == 1) : intval($value);
     }
     return $conf;
   }
