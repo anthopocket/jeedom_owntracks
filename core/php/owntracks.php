@@ -95,4 +95,13 @@ if (cache::byKey($confKey)->getValue(0) == 1) {
   log::add('owntracks', 'info', $eqLogic->getHumanName() . ' configuration envoyée à OwnTracks : ' . json_encode($eqLogic->buildAppConfiguration()));
 }
 
+// Zones de Jeedom envoyées à l'appli
+$wpKey = 'owntracks::sendWaypoints::' . $eqLogic->getId();
+if (cache::byKey($wpKey)->getValue(0) == 1) {
+  $waypoints = $eqLogic->buildWaypoints();
+  $reply[] = array('_type' => 'cmd', 'action' => 'setWaypoints', 'waypoints' => $waypoints);
+  cache::set($wpKey, 0);
+  log::add('owntracks', 'info', $eqLogic->getHumanName() . ' ' . count($waypoints['waypoints']) . ' zone(s) envoyée(s) à OwnTracks');
+}
+
 echo json_encode($reply);

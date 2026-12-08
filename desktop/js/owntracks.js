@@ -1,6 +1,49 @@
 /* JS natif (sans jQuery) */
 
+/* ---------- Zones ---------- */
+function owntracksAddZoneRow(_zone) {
+  const z = _zone || {}
+  const tr = document.createElement('tr')
+  tr.classList.add('owntracksZone')
+  tr.setAttribute('data-tst', init(z.tst))
+  tr.innerHTML = '<td><input class="form-control input-sm zoneName" placeholder="Maison"></td>'
+    + '<td><input class="form-control input-sm zoneLat" placeholder="43.5917"></td>'
+    + '<td><input class="form-control input-sm zoneLon" placeholder="1.5727"></td>'
+    + '<td><input type="number" class="form-control input-sm zoneRad" placeholder="150"></td>'
+    + '<td><a class="btn btn-default btn-xs zoneMap" title="{{Voir sur Google Maps}}"><i class="fas fa-map"></i></a>'
+    + '<i class="fas fa-minus-circle pull-right cursor zoneRemove" title="{{Supprimer}}"></i></td>'
+  tr.querySelector('.zoneName').value = init(z.name)
+  tr.querySelector('.zoneLat').value = init(z.lat)
+  tr.querySelector('.zoneLon').value = init(z.lon)
+  tr.querySelector('.zoneRad').value = init(z.rad, 150)
+  document.querySelector('#table_zones tbody').appendChild(tr)
+  return tr
+}
+
+/* Lecture du tableau au moment de la sauvegarde de l'équipement */
+function saveEqLogic(_eqLogic) {
+  if (!isset(_eqLogic.configuration)) _eqLogic.configuration = {}
+  const zones = []
+  document.querySelectorAll('#table_zones tbody tr.owntracksZone').forEach(function(tr) {
+    const name = tr.querySelector('.zoneName').value.trim()
+    if (name == '') return
+    zones.push({
+      name: name,
+      lat: tr.querySelector('.zoneLat').value.trim(),
+      lon: tr.querySelector('.zoneLon').value.trim(),
+      rad: tr.querySelector('.zoneRad').value.trim(),
+      tst: tr.getAttribute('data-tst')
+    })
+  })
+  _eqLogic.configuration.zones = zones
+  return _eqLogic
+}
+
 function printEqLogic(_eqLogic) {
+  document.querySelector('#table_zones tbody').innerHTML = ''
+  if (_eqLogic && _eqLogic.configuration && Array.isArray(_eqLogic.configuration.zones)) {
+    _eqLogic.configuration.zones.forEach(function(z) { owntracksAddZoneRow(z) })
+  }
   const el = document.getElementById('owntracks_eqUrl')
   if (!el) return
   const token = (_eqLogic && _eqLogic.configuration) ? init(_eqLogic.configuration.token) : ''
@@ -145,4 +188,63 @@ document.getElementById('bt_owntracksNewToken').addEventListener('click', functi
   } else if (confirm(msg)) {
     doIt()
   }
+})
+
+document.getElementById('bt_owntracksAddZone').addEventListener('click', function() {
+  owntracksAddZoneRow({}).querySelector('.zoneName').focus()
+})
+
+document.getElementById('bt_owntracksAddZoneHere').addEventListener('click', function() {
+  const id = document.querySelector('.eqLogicAttr[data-l1key="id"]').value
+  if (!id) return
+  domUtils.ajax({
+    type: 'POST',
+    url: 'plugins/owntracks/core/ajax/owntracks.ajax.php',
+    data: { action: 'position', id: id },
+    dataType: 'json',
+    global: false,
+    error: function(request, status, error) { handleAjaxError(request, status, error) },
+    success: function(data) {
+      if (data.state != 'ok') {
+        jeedomUtils.showAlert({ message: data.result, level: 'danger' })
+        return
+      }
+      const tr = owntracksAddZoneRow({ lat: data.result.lat, lon: data.result.lon, rad: 200 })
+      tr.querySelector('.zoneName').focus()
+    }
+  })
+})
+
+document.getElementById('table_zones').addEventListener('click', function(event) {
+  const tr = event.target.closest('tr')
+  if (!tr) return
+  if (event.target.closest('.zoneRemove')) {
+    tr.remove()
+    return
+  }
+  if (event.target.closest('.zoneMap')) {
+    const lat = tr.querySelector('.zoneLat').value.trim()
+    const lon = tr.querySelector('.zoneLon').value.trim()
+    if (lat != '' && lon != '') window.open('https://www.google.com/maps?q=' + lat + ',' + lon, '_blank')
+  }
+})
+
+document.getElementById('bt_owntracksSendZones').addEventListener('click', function() {
+  const id = document.querySelector('.eqLogicAttr[data-l1key="id"]').value
+  if (!id) return
+  domUtils.ajax({
+    type: 'POST',
+    url: 'plugins/owntracks/core/ajax/owntracks.ajax.php',
+    data: { action: 'sendWaypoints', id: id },
+    dataType: 'json',
+    global: false,
+    error: function(request, status, error) { handleAjaxError(request, status, error) },
+    success: function(data) {
+      if (data.state != 'ok') {
+        jeedomUtils.showAlert({ message: data.result, level: 'danger' })
+        return
+      }
+      jeedomUtils.showAlert({ message: 'Zones prêtes : elles seront envoyées au prochain message d\'OwnTracks (zones sauvegardées uniquement).', level: 'success' })
+    }
+  })
 })
